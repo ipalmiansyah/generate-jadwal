@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator Jadwal KBM — SMP Negeri 05 Sarolangun</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root{--bg:#0a0f0d;--surface:#111812;--surface2:#182019;--border:#1e2d20;--border2:#2a3f2d;--green:#22c55e;--green2:#16a34a;--green-dim:#166534;--green-bg:rgba(34,197,94,0.08);--green-bg2:rgba(34,197,94,0.15);--yellow:#eab308;--yellow-bg:rgba(234,179,8,0.1);--red:#ef4444;--red-bg:rgba(239,68,68,0.1);--text1:#f0fdf4;--text2:#86efac;--text3:#4ade80;--text-dim:#6b7280;--text-muted:#374151;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text1);min-height:100vh;}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px 80px;}
+
+/* HEADER */
+.hdr{padding:36px 0 28px;border-bottom:1px solid var(--border);margin-bottom:36px;}
+.hdr-school{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.hdr h1{font-family:'Syne',sans-serif;font-size:clamp(24px,4vw,38px);font-weight:800;color:var(--text1);line-height:1.1;margin-bottom:6px;}
+.hdr h1 span{color:var(--green);}
+.hdr-sub{font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:8px;}
+.hdr-badge{background:var(--green-bg);border:1px solid var(--green-dim);padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;color:var(--text3);}
+
+/* STEPS */
+.steps{display:flex;margin-bottom:36px;border:1px solid var(--border2);border-radius:12px;overflow:hidden;}
+.step{flex:1;padding:12px 6px;text-align:center;cursor:pointer;background:var(--surface);border-right:1px solid var(--border2);transition:all 0.2s;}
+.step:last-child{border-right:none;}
+.step.aktif{background:var(--green-bg2);}
+.step.selesai{background:var(--green-bg);}
+.step-num{width:20px;height:20px;border-radius:50%;background:var(--border2);color:var(--text-dim);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;}
+.step.aktif .step-num{background:var(--green);color:#000;}
+.step.selesai .step-num{background:var(--green2);color:#fff;}
+.step-label{font-size:10px;font-weight:600;color:var(--text-dim);}
+.step.aktif .step-label{color:var(--text3);}
+.step.selesai .step-label{color:var(--green2);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:24px;margin-bottom:16px;}
+.card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text1);margin-bottom:4px;}
+.card-sub{font-size:12px;color:var(--text-dim);margin-bottom:18px;}
+.sec{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px;margin-top:18px;}
+.sec:first-child{margin-top:0;}
+
+/* FORM */
+.f-row{display:flex;gap:10px;flex-wrap:wrap;}
+.f-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px;}
+.f-group label{font-size:10px;font-weight:600;color:var(--text-dim);}
+.f-inp{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:9px 11px;color:var(--text1);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border 0.2s;width:100%;}
+.f-inp:focus{border-color:var(--green2);}
+.f-inp::placeholder{color:var(--text-muted);}
+
+/* ROMBEL */
+.rombel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.rombel-card{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:14px;text-align:center;}
+.rombel-label{font-size:10px;color:var(--text-dim);font-weight:700;margin-bottom:8px;letter-spacing:1px;}
+.rombel-ctrl{display:flex;align-items:center;justify-content:center;gap:8px;}
+.rombel-btn{width:26px;height:26px;border-radius:6px;background:var(--border2);border:none;cursor:pointer;color:var(--text1);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.rombel-btn:hover{background:var(--green-dim);}
+.rombel-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--green);min-width:28px;}
+.kelas-preview{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px;}
+.kelas-tag{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;background:var(--green-bg);border:1px solid var(--green-dim);color:var(--text3);}
+.kelas-tag.viii{background:rgba(59,130,246,0.08);border-color:#1d4ed8;color:#93c5fd;}
+.kelas-tag.ix{background:rgba(139,92,246,0.08);border-color:#6d28d9;color:#c4b5fd;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:var(--green);color:#000;}
+.btn-primary:hover{background:var(--text3);}
+.btn-secondary{background:var(--surface2);color:var(--text1);border:1px solid var(--border2);}
+.btn-secondary:hover{border-color:var(--green2);color:var(--text3);}
+.btn-outline{background:transparent;color:var(--green);border:1px solid var(--green-dim);}
+.btn-outline:hover{background:var(--green-bg);}
+.btn-lg{padding:15px 26px;font-size:14px;border-radius:12px;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+.btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border2);}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{background:var(--surface2);padding:9px 10px;text-align:center;font-weight:700;color:var(--text2);border-bottom:1px solid var(--border2);white-space:nowrap;font-size:10px;}
+th.left{text-align:left;}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text1);vertical-align:middle;}
+td.center{text-align:center;}
+tr:last-child td{border-bottom:none;}
+
+/* ALERT */
+.alert{padding:11px 14px;border-radius:10px;font-size:12px;font-weight:500;display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;}
+.alert-warn{background:var(--yellow-bg);border:1px solid rgba(234,179,8,0.3);color:#fde047;}
+.alert-err{background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;}
+.alert-ok{background:var(--green-bg2);border:1px solid var(--green-dim);color:var(--text3);}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:12px;padding:36px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface2);}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--green2);background:var(--green-bg);}
+.upload-icon{font-size:36px;margin-bottom:10px;}
+.upload-zone p{font-size:12px;color:var(--text-dim);}
+.upload-zone strong{color:var(--text3);}
+
+/* PROGRESS */
+.progress-wrap{background:var(--surface2);border-radius:20px;height:7px;overflow:hidden;margin:10px 0;}
+.progress-bar{height:100%;background:var(--green);border-radius:20px;transition:width 0.3s;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0;}
+.stat-card{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--green);}
+.stat-lbl{font-size:10px;color:var(--text-dim);margin-top:2px;}
+
+/* INFO GRID */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+.info-card{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px;}
+.info-card-title{font-size:10px;font-weight:700;margin-bottom:5px;}
+.info-card p{font-size:11px;color:var(--text-dim);line-height:1.5;}
+
+/* PAGE */
+.page{display:none;}
+.page.aktif{display:block;}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:7px;}
+.toast-item{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,0.4);animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-school">SMP Negeri 05 Sarolangun</div>
+  <h1>Jadwal <span>KBM</span><br>Generator</h1>
+  <div class="hdr-sub">
+    <span>Buat jadwal otomatis dengan constraint guru</span>
+    <span class="hdr-badge">⚡ Random + Constraint</span>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="steps">
+  <div class="step aktif" id="step-1" onclick="gotoStep(1)"><div class="step-num">1</div><div class="step-label">Konfigurasi</div></div>
+  <div class="step" id="step-2" onclick="gotoStep(2)"><div class="step-num">2</div><div class="step-label">Template</div></div>
+  <div class="step" id="step-3" onclick="gotoStep(3)"><div class="step-num">3</div><div class="step-label">Upload</div></div>
+  <div class="step" id="step-4" onclick="gotoStep(4)"><div class="step-num">4</div><div class="step-label">Generate</div></div>
+  <div class="step" id="step-5" onclick="gotoStep(5)"><div class="step-num">5</div><div class="step-label">Download</div></div>
+</div>
+
+<!-- ═══ PAGE 1: KONFIGURASI ═══ -->
+<div class="page aktif" id="pg-1">
+  <div class="card">
+    <div class="card-title">🏫 Informasi Sekolah</div>
+    <div class="card-sub">Data ini akan muncul di output Excel dan tanda tangan</div>
+    <div class="f-row">
+      <div class="f-group" style="flex:2"><label>Nama Sekolah</label><input class="f-inp" id="nama-sekolah" value="SMP Negeri 05 Sarolangun"></div>
+      <div class="f-group"><label>Tahun Ajaran</label><input class="f-inp" id="tahun-ajaran" value="2025/2026"></div>
+    </div>
+    <div class="f-row" style="margin-top:10px">
+      <div class="f-group" style="flex:2"><label>Kepala Sekolah</label><input class="f-inp" id="nama-kepsek" value="Sukardiman, M.Pd."></div>
+      <div class="f-group"><label>NIP Kepsek</label><input class="f-inp" id="nip-kepsek" value="197512102003121004"></div>
+    </div>
+    <div class="f-row" style="margin-top:10px">
+      <div class="f-group" style="flex:2"><label>Wakil Kurikulum</label><input class="f-inp" id="nama-wakasek" value="Ratmi Winasih, S.Pt"></div>
+      <div class="f-group"><label>NIP Wakasek</label><input class="f-inp" id="nip-wakasek" value="197910112007012018"></div>
+    </div>
+    <div class="f-row" style="margin-top:10px">
+      <div class="f-group"><label>Tempat TTD</label><input class="f-inp" id="tempat-ttd" value="Singkut"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏛️ Jumlah Rombel &amp; Guru</div>
+    <div class="card-sub">Kelas otomatis dibuat (VII-A, VII-B, dst). Template ALOKASI akan punya baris sebanyak jumlah guru.</div>
+    <div class="rombel-grid">
+      <div class="rombel-card"><div class="rombel-label">KELAS VII</div><div class="rombel-ctrl"><button class="rombel-btn" onclick="ubahRombel(7,-1)">−</button><div class="rombel-val" id="rombel-7">4</div><button class="rombel-btn" onclick="ubahRombel(7,1)">+</button></div></div>
+      <div class="rombel-card"><div class="rombel-label">KELAS VIII</div><div class="rombel-ctrl"><button class="rombel-btn" onclick="ubahRombel(8,-1)">−</button><div class="rombel-val" id="rombel-8">4</div><button class="rombel-btn" onclick="ubahRombel(8,1)">+</button></div></div>
+      <div class="rombel-card"><div class="rombel-label">KELAS IX</div><div class="rombel-ctrl"><button class="rombel-btn" onclick="ubahRombel(9,-1)">−</button><div class="rombel-val" id="rombel-9">4</div><button class="rombel-btn" onclick="ubahRombel(9,1)">+</button></div></div>
+    </div>
+    <div class="kelas-preview" id="kelas-preview"></div>
+    <div style="margin-top:16px;padding:14px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;">
+      <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">JUMLAH GURU</div>
+      <div class="rombel-ctrl" style="justify-content:flex-start;gap:12px;">
+        <button class="rombel-btn" onclick="ubahGuru(-1)">−</button>
+        <div class="rombel-val" id="jml-guru">25</div>
+        <button class="rombel-btn" onclick="ubahGuru(1)">+</button>
+        <span style="font-size:12px;color:var(--text-dim)">baris guru di template ALOKASI</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⏰ Pengaturan Jam</div>
+    <div class="card-sub">Waktu dan durasi komponen hari sekolah</div>
+    <div class="sec">Durasi</div>
+    <div class="f-row">
+      <div class="f-group" style="max-width:220px"><label>1 Jam Pelajaran (menit)</label><input class="f-inp" id="dur-jp" type="number" value="40" min="30" max="60"></div>
+    </div>
+    <div class="sec">Kegiatan Rutin Pagi</div>
+    <div class="tbl-wrap">
+      <table>
+        <tr><th class="left">Kegiatan</th><th>Hari</th><th>Jam Mulai</th><th>Durasi (menit)</th></tr>
+        <tr><td>Upacara Bendera</td><td class="center"><input class="f-inp" id="up-hari" value="Senin" style="width:88px;padding:5px 7px"></td><td class="center"><input class="f-inp" id="up-mulai" value="07.30" style="width:76px;padding:5px 7px"></td><td class="center"><input class="f-inp" id="up-dur" type="number" value="40" style="width:66px;padding:5px 7px"></td></tr>
+        <tr><td>Kegiatan Keagamaan</td><td class="center"><input class="f-inp" id="ag-hari" value="Jumat" style="width:88px;padding:5px 7px"></td><td class="center"><input class="f-inp" id="ag-mulai" value="07.30" style="width:76px;padding:5px 7px"></td><td class="center"><input class="f-inp" id="ag-dur" type="number" value="40" style="width:66px;padding:5px 7px"></td></tr>
+        <tr><td>Senam</td><td class="center"><input class="f-inp" id="sn-hari" value="Sabtu" style="width:88px;padding:5px 7px"></td><td class="center"><input class="f-inp" id="sn-mulai" value="07.30" style="width:76px;padding:5px 7px"></td><td class="center"><input class="f-inp" id="sn-dur" type="number" value="30" style="width:66px;padding:5px 7px"></td></tr>
+      </table>
+    </div>
+    <div class="sec">Jam Masuk &amp; Jumlah JP Per Hari</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="left">Hari</th><th>Jam Masuk Pertama</th><th>Jumlah JP</th></tr></thead><tbody id="masuk-tbody"></tbody></table></div>
+    <div class="sec">Istirahat Per Hari</div>
+    <div class="tbl-wrap"><table><thead><tr><th class="left">Hari</th><th>Setelah JP ke</th><th>Durasi (mnt)</th><th>Istirahat 2 — Setelah JP ke</th><th>Durasi (mnt)</th></tr></thead><tbody id="ist-tbody"></tbody></table></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary btn-lg" onclick="lanjutKeTemplate()">Lanjut — Buat Template →</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2: TEMPLATE ═══ -->
+<div class="page" id="pg-2">
+  <div class="card">
+    <div class="card-title">📥 Download Template Excel</div>
+    <div class="card-sub">4 sheet yang perlu diisi. Konfigurasi &amp; kelas sudah otomatis terisi.</div>
+    <div class="alert alert-ok" id="info-template">✅ Template siap</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-title" style="color:var(--text3)">📋 KONFIGURASI</div>
+        <p>Data sekolah &amp; jam otomatis terisi. Bisa diedit langsung di Excel.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title" style="color:#fde047">📚 MAPEL</div>
+        <p>No | Kode | Nama Mapel | Pecah 1 s/d Pecah 5<br>Isi pola pecah JP per sesi.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title" style="color:#93c5fd">👥 ALOKASI</div>
+        <p>Nama | Inisial | Hari Kosong | Hari Piket | Prioritas | Mapel | Kode | JP per kelas<br>1 guru banyak mapel → isi baris berikutnya, info guru dikosongkan.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title" style="color:#c4b5fd">🏷️ WALI_KELAS</div>
+        <p>Kelas | Nama Wali Kelas<br>Muncul otomatis di bawah tabel output matriks.</p>
+      </div>
+    </div>
+    <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:14px;margin-bottom:16px;font-size:11px;color:var(--text-dim);line-height:1.8">
+      <strong style="color:var(--text3)">Kode Prioritas Jam:</strong><br>
+      1 = Bebas &nbsp;|&nbsp; 2 = Pagi (jam 1–4) &nbsp;|&nbsp; 3 = Hindari jam terakhir &nbsp;|&nbsp; 4 = Hindari jam pertama &nbsp;|&nbsp; 5 = Pagi &amp; hindari jam terakhir
+    </div>
+    <button class="btn btn-primary btn-lg" onclick="downloadTemplate()">⬇ Download Template Excel</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="gotoStep(1)">← Kembali</button>
+    <button class="btn btn-outline" onclick="gotoStep(3)">Sudah diisi → Upload →</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: UPLOAD ═══ -->
+<div class="page" id="pg-3">
+  <div class="card">
+    <div class="card-title">📤 Upload Template yang Sudah Diisi</div>
+    <div class="card-sub">Upload file .xlsx yang sudah diisi lengkap</div>
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+      <div class="upload-icon">📊</div>
+      <p><strong>Klik untuk pilih file</strong> atau drag &amp; drop</p>
+      <p style="margin-top:4px;font-size:10px">Format: .xlsx</p>
+    </div>
+    <input type="file" id="file-input" accept=".xlsx" style="display:none" onchange="handleFile(this.files[0])">
+    <div id="upload-status" style="display:none;margin-top:14px"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="gotoStep(2)">← Kembali</button>
+    <button class="btn btn-primary" id="btn-lanjut-generate" disabled onclick="gotoStep(4)">Lanjut Generate →</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 4: GENERATE ═══ -->
+<div class="page" id="pg-4">
+  <div class="card">
+    <div class="card-title">⚡ Validasi &amp; Generate</div>
+    <div class="card-sub">Sistem validasi data sebelum membuat jadwal</div>
+    <div id="validasi-result"></div>
+    <div id="generate-section" style="display:none;margin-top:14px">
+      <div class="sec">Progress</div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+      <div id="progress-text" style="font-size:11px;color:var(--text-dim);margin-top:5px">Menunggu...</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="gotoStep(3)">← Kembali</button>
+      <button class="btn btn-primary btn-lg" id="btn-validasi" onclick="validasiData()">🔍 Validasi Data</button>
+      <button class="btn btn-primary btn-lg" id="btn-generate" style="display:none" onclick="generateDenganRetry()">⚡ Generate Jadwal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 5: DOWNLOAD ═══ -->
+<div class="page" id="pg-5">
+  <div class="card">
+    <div class="card-title">✅ Jadwal Berhasil Dibuat!</div>
+    <div class="card-sub">Download dalam 2 format Excel</div>
+    <div class="stats" id="result-stats"></div>
+    <div id="constraint-report"></div>
+    <div class="sec" style="margin-top:14px">Preview Kelas Pertama</div>
+    <div id="preview-jadwal" style="overflow-x:auto"></div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-primary btn-lg" onclick="downloadMatriks()">⬇ Excel Matriks (per Hari)</button>
+      <button class="btn btn-outline btn-lg" onclick="downloadList()">⬇ Excel List (Google Sheet)</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="gotoStep(4)">← Generate Ulang</button>
+      <button class="btn btn-secondary" onclick="location.reload()">🔄 Mulai Baru</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// KONSTANTA & STATE
+// ═══════════════════════════════════════════════════
+const HURUF='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const PRIORITAS={1:'Bebas',2:'Pagi (jam 1-4)',3:'Hindari jam terakhir',4:'Hindari jam pertama',5:'Pagi & hindari jam terakhir'};
+
+let cfg={
+  rombel:{7:4,8:4,9:4},kelas:[],durJP:40,
+  istirahat:{
+    Senin:[{setelahJP:2,dur:30},{setelahJP:5,dur:15}],
+    Selasa:[{setelahJP:3,dur:30},{setelahJP:6,dur:15}],
+    Rabu:[{setelahJP:3,dur:30},{setelahJP:6,dur:15}],
+    Kamis:[{setelahJP:3,dur:30},null],
+    Jumat:[{setelahJP:2,dur:30},null],
+    Sabtu:[{setelahJP:3,dur:30},null],
+  },
+  jamMasuk:{
+    Senin:{mulai:'08.10',nJP:7},Selasa:{mulai:'07.30',nJP:8},
+    Rabu:{mulai:'07.30',nJP:8},Kamis:{mulai:'07.30',nJP:7},
+    Jumat:{mulai:'08.10',nJP:4},Sabtu:{mulai:'08.10',nJP:5},
+  }
+};
+
+// dataAlokasi: [{nama, inisial, hariKosong[], hariPiket, prioritas(angka), mapel, kodeMapel, alokasi:{kelas:jp}}]
+// dataMapel: [{no, kode, nama, pola:[]}]
+// dataWali: {kelas: namaWali}
+let dataAlokasi=[],dataMapel=[],dataWali={},jadwalHasil=null;
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+function toast(msg,type='ok'){
+  const wrap=document.getElementById('toast-wrap');
+  const el=document.createElement('div');
+  el.className='toast-item';
+  el.style.borderColor=type==='ok'?'var(--green-dim)':type==='warn'?'rgba(234,179,8,0.3)':'rgba(239,68,68,0.3)';
+  el.innerHTML='<span>'+(type==='ok'?'✅':type==='warn'?'⚠️':'❌')+'</span><span>'+msg+'</span>';
+  wrap.appendChild(el);setTimeout(()=>el.remove(),3500);
+}
+function mnitToJam(m){const h=Math.floor(m/60),mn=m%60;return String(h).padStart(2,'0')+'.'+String(mn).padStart(2,'0');}
+function jamToMnit(j){const p=String(j).replace(':','.').split('.');return parseInt(p[0])*60+(parseInt(p[1])||0);}
+function buatKelas(r){const k=[];[7,8,9].forEach(t=>{for(let i=0;i<r[t];i++)k.push(['VII','VIII','IX'][t-7]+'-'+HURUF[i]);});return k;}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function hitungJamPerHari(hari){
+  const jm=cfg.jamMasuk[hari];if(!jm)return[];
+  let mnt=jamToMnit(jm.mulai);const slots=[];
+  const ist=cfg.istirahat[hari]||[];
+  for(let jp=1;jp<=jm.nJP;jp++){
+    const mulai=mnitToJam(mnt);mnt+=cfg.durJP;
+    slots.push({jp,mulai,selesai:mnitToJam(mnt)});
+    ist.forEach(i=>{if(i&&i.setelahJP===jp)mnt+=i.dur;});
+  }
+  return slots;
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGASI
+// ═══════════════════════════════════════════════════
+function gotoStep(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('aktif'));
+  document.getElementById('pg-'+n).classList.add('aktif');
+  document.querySelectorAll('.step').forEach((s,i)=>{
+    s.classList.remove('aktif','selesai');
+    if(i+1<n)s.classList.add('selesai');
+    if(i+1===n)s.classList.add('aktif');
+  });
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE 1: KONFIGURASI
+// ═══════════════════════════════════════════════════
+let jmlGuru=25;
+
+function ubahGuru(delta){
+  jmlGuru=Math.max(1,Math.min(50,jmlGuru+delta));
+  document.getElementById('jml-guru').textContent=jmlGuru;
+}
+
+function ubahRombel(tk,delta){
+  cfg.rombel[tk]=Math.max(1,Math.min(10,cfg.rombel[tk]+delta));
+  document.getElementById('rombel-'+tk).textContent=cfg.rombel[tk];
+  renderKelasPreview();
+}
+function renderKelasPreview(){
+  cfg.kelas=buatKelas(cfg.rombel);
+  document.getElementById('kelas-preview').innerHTML=cfg.kelas.map(k=>{
+    const cls=k.startsWith('VIII')?'viii':k.startsWith('IX')?'ix':'';
+    return '<span class="kelas-tag '+cls+'">'+k+'</span>';
+  }).join('');
+}
+function renderIstirahatTbl(){
+  document.getElementById('ist-tbody').innerHTML=HARI.map(h=>{
+    const ist=cfg.istirahat[h]||[null,null];
+    const i1=ist[0]||{setelahJP:'',dur:30};
+    const i2=ist[1]||{setelahJP:'',dur:15};
+    return '<tr><td style="font-weight:700;color:var(--text2)">'+h+'</td>'+
+      '<td class="center"><input class="f-inp" style="width:52px;padding:5px;text-align:center" value="'+(i1.setelahJP||'')+'" onchange="ubahIst(\''+h+'\',0,\'jp\',this.value)" placeholder="-"></td>'+
+      '<td class="center"><input class="f-inp" style="width:62px;padding:5px;text-align:center" type="number" value="'+(i1.dur||30)+'" onchange="ubahIst(\''+h+'\',0,\'dur\',this.value)"></td>'+
+      '<td class="center"><input class="f-inp" style="width:52px;padding:5px;text-align:center" value="'+(i2.setelahJP||'')+'" onchange="ubahIst(\''+h+'\',1,\'jp\',this.value)" placeholder="-"></td>'+
+      '<td class="center"><input class="f-inp" style="width:62px;padding:5px;text-align:center" type="number" value="'+(i2.dur||15)+'" onchange="ubahIst(\''+h+'\',1,\'dur\',this.value)"></td></tr>';
+  }).join('');
+}
+function ubahIst(hari,idx,field,val){
+  if(!cfg.istirahat[hari])cfg.istirahat[hari]=[null,null];
+  if(!val&&field==='jp'){cfg.istirahat[hari][idx]=null;return;}
+  if(!cfg.istirahat[hari][idx])cfg.istirahat[hari][idx]={setelahJP:'',dur:30};
+  if(field==='jp')cfg.istirahat[hari][idx].setelahJP=parseInt(val)||null;
+  if(field==='dur')cfg.istirahat[hari][idx].dur=parseInt(val)||30;
+}
+function renderMasukTbl(){
+  document.getElementById('masuk-tbody').innerHTML=HARI.map(h=>{
+    const jm=cfg.jamMasuk[h]||{mulai:'07.30',nJP:6};
+    return '<tr><td style="font-weight:700;color:var(--text2)">'+h+'</td>'+
+      '<td class="center"><input class="f-inp" style="width:88px;padding:5px 7px;text-align:center" value="'+jm.mulai+'" onchange="cfg.jamMasuk[\''+h+'\'].mulai=this.value"></td>'+
+      '<td class="center"><input class="f-inp" style="width:68px;padding:5px 7px;text-align:center" type="number" value="'+jm.nJP+'" min="1" max="12" onchange="cfg.jamMasuk[\''+h+'\'].nJP=parseInt(this.value)||6"></td></tr>';
+  }).join('');
+}
+function lanjutKeTemplate(){
+  cfg.durJP=parseInt(document.getElementById('dur-jp').value)||40;
+  cfg.kelas=buatKelas(cfg.rombel);
+  document.getElementById('info-template').innerHTML='✅ Template dibuat — <strong>'+cfg.kelas.length+' kelas</strong>, durasi JP <strong>'+cfg.durJP+' menit</strong>';
+  gotoStep(2);
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE 2: DOWNLOAD TEMPLATE
+// ═══════════════════════════════════════════════════
+function downloadTemplate(){
+  const wb=XLSX.utils.book_new();
+  const ns=document.getElementById('nama-sekolah').value;
+  const ta=document.getElementById('tahun-ajaran').value;
+  cfg.kelas=buatKelas(cfg.rombel);
+
+  // ── KONFIGURASI ──
+  const konfig=[
+    ['KONFIGURASI JADWAL KBM — '+ns],[''],
+    ['INFORMASI SEKOLAH',''],
+    ['nama_sekolah',ns],['tahun_ajaran',ta],
+    ['nama_kepsek',document.getElementById('nama-kepsek').value],
+    ['nip_kepsek',document.getElementById('nip-kepsek').value],
+    ['nama_wakasek',document.getElementById('nama-wakasek').value],
+    ['nip_wakasek',document.getElementById('nip-wakasek').value],
+    ['tempat_ttd',document.getElementById('tempat-ttd').value],[''],
+    ['DURASI',''],['dur_jp_menit',cfg.durJP],[''],
+    ['KEGIATAN RUTIN (hari|jam_mulai|durasi_menit)',''],
+    ['upacara',document.getElementById('up-hari').value+'|'+document.getElementById('up-mulai').value+'|'+document.getElementById('up-dur').value],
+    ['keagamaan',document.getElementById('ag-hari').value+'|'+document.getElementById('ag-mulai').value+'|'+document.getElementById('ag-dur').value],
+    ['senam',document.getElementById('sn-hari').value+'|'+document.getElementById('sn-mulai').value+'|'+document.getElementById('sn-dur').value],[''],
+    ['JAM MASUK (jam_mulai|jumlah_jp)',''],
+    ...HARI.map(h=>{const jm=cfg.jamMasuk[h]||{mulai:'07.30',nJP:6};return[h,jm.mulai+'|'+jm.nJP];}),[''],
+    ['ISTIRAHAT (setelah_jp_ke|durasi)',''],
+    ...HARI.map(h=>{const ist=cfg.istirahat[h]||[];return['ist_'+h,ist[0]?ist[0].setelahJP+'|'+ist[0].dur:'',ist[1]?ist[1].setelahJP+'|'+ist[1].dur:''];}),[''],
+    ['DAFTAR KELAS',''],...cfg.kelas.map(k=>['kelas',k]),
+  ];
+  const wsK=XLSX.utils.aoa_to_sheet(konfig);
+  wsK['!cols']=[{wch:22},{wch:38},{wch:25}];
+  XLSX.utils.book_append_sheet(wb,wsK,'KONFIGURASI');
+
+  // ── MAPEL ──
+  const wsM=XLSX.utils.aoa_to_sheet([
+    ['MATA PELAJARAN & POLA PECAH JP'],
+    ['Isi Pecah 1 s/d Pecah 5 (jumlah JP per sesi). Kosongkan yang tidak dipakai. Contoh: 2,2,2 untuk 6JP tiga sesi.'],[''],
+    ['No','Kode','Mata Pelajaran','Pecah 1','Pecah 2','Pecah 3','Pecah 4','Pecah 5'],
+    ['01','01','Pendidikan Agama',2,1,'','',''],
+    ['02','02','PKN',2,2,'','',''],
+    ['03','03','Bahasa Indonesia',2,2,2,'',''],
+    ['04','04','Bahasa Inggris',2,2,'','',''],
+    ['05','05','Matematika',2,3,'','',''],
+    ['06','06','IPA',2,3,'','',''],
+    ['07','07','IPS',2,2,'','',''],
+    ['08','08','Seni Budaya',3,'','','',''],
+    ['09','09','Penjaskes',3,'','','',''],
+    ['10','10','Informatika',2,'','','',''],
+    ['11','11','Prakarya',3,'','','',''],
+    ['12','12','BK',1,'','','',''],
+    ['← Tambah baris jika ada mapel lain'],
+  ]);
+  wsM['!cols']=[{wch:6},{wch:7},{wch:26},{wch:10},{wch:10},{wch:10},{wch:10},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,wsM,'MAPEL');
+
+  // ── ALOKASI (format lama + garis + baris dinamis) ──
+  const n7=cfg.kelas.filter(k=>k.startsWith('VII')).length;
+  const n8=cfg.kelas.filter(k=>k.startsWith('VIII')).length;
+  const n9=cfg.kelas.filter(k=>k.startsWith('IX')).length;
+  const PRIORITAS_INFO='1=Bebas | 2=Pagi(1-4) | 3=Bukan jam terakhir | 4=Bukan jam pertama | 5=Pagi & bukan jam terakhir';
+
+  const alokasiHeader=['Nama Guru','Inisial','Hari Kosong 1','Hari Kosong 2','Hari Piket','Prioritas (1-5)','Mata Pelajaran','Kode Mapel',...cfg.kelas];
+  const alokasiRows=[
+    ['ALOKASI JP PER GURU PER KELAS PER MINGGU — '+ns,...Array(alokasiHeader.length-1).fill('')],
+    ['Guru lebih dari 1 mapel: baris berikutnya kosongkan Nama s/d Prioritas, isi Mapel+Kode+JP. Bisa tambah baris manual.',...Array(alokasiHeader.length-1).fill('')],
+    ['Prioritas: '+PRIORITAS_INFO,...Array(alokasiHeader.length-1).fill('')],
+    ['','','','','','','KELAS VII',...Array(n7-1).fill(''),'KELAS VIII',...Array(n8-1).fill(''),'KELAS IX',...Array(n9-1).fill('')],
+    alokasiHeader,
+  ];
+  // Baris guru kosong sesuai jmlGuru + 5 cadangan
+  for(let i=0;i<jmlGuru+5;i++){
+    alokasiRows.push(Array(alokasiHeader.length).fill(''));
+  }
+  const wsA=XLSX.utils.aoa_to_sheet(alokasiRows);
+  wsA['!cols']=[{wch:28},{wch:9},{wch:13},{wch:13},{wch:11},{wch:14},{wch:22},{wch:10},...cfg.kelas.map(()=>({wch:8}))];
+  XLSX.utils.book_append_sheet(wb,wsA,'ALOKASI');
+
+  // ── WALI_KELAS ──
+  const wsW=XLSX.utils.aoa_to_sheet([
+    ['WALI KELAS — '+ns],[''],
+    ['Kelas','Nama Wali Kelas'],
+    ...cfg.kelas.map(k=>[k,'']),
+  ]);
+  wsW['!cols']=[{wch:10},{wch:34}];
+  XLSX.utils.book_append_sheet(wb,wsW,'WALI_KELAS');
+
+  XLSX.writeFile(wb,'Template_Jadwal_'+ns.replace(/\s+/g,'_')+'.xlsx');
+  toast('Template berhasil didownload!');
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE 3: UPLOAD & PARSE
+// ═══════════════════════════════════════════════════
+function handleDrop(e){
+  e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');
+  if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);
+}
+function handleFile(file){
+  if(!file||!file.name.endsWith('.xlsx')){toast('Harus file .xlsx','err');return;}
+  // Reset state
+  dataAlokasi=[];dataMapel=[];dataWali={};jadwalHasil=null;
+  document.getElementById('btn-lanjut-generate').disabled=true;
+  document.getElementById('upload-status').style.display='none';
+  const reader=new FileReader();
+  reader.onload=e=>{try{parseTemplate(XLSX.read(e.target.result,{type:'array'}));}catch(err){toast('Gagal baca: '+err.message,'err');}};
+  reader.readAsArrayBuffer(file);
+}
+
+function parseTemplate(wb){
+  const errors=[];
+
+  // ── Parse MAPEL ──
+  if(!wb.SheetNames.includes('MAPEL')){errors.push('Sheet MAPEL tidak ditemukan');}
+  else{
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets['MAPEL'],{header:1,defval:''});
+    dataMapel=[];let found=false;
+    for(const row of rows){
+      if(String(row[0]).trim()==='No'){found=true;continue;}
+      if(!found)continue;
+      const no=String(row[0]).trim();
+      if(!no||no.startsWith('←')||no.startsWith('('))continue;
+      const kode=String(row[1]).trim();
+      const nama=String(row[2]).trim();
+      if(!nama)continue;
+      const pola=[row[3],row[4],row[5],row[6],row[7]].map(p=>parseInt(p)||0).filter(p=>p>0);
+      dataMapel.push({no,kode,nama,pola:pola.length?pola:[2]});
+    }
+    if(!dataMapel.length)errors.push('MAPEL kosong');
+  }
+
+  // ── Parse GURU (info hari kosong, piket, prioritas) ──
+  const guruInfo={};
+  if(wb.SheetNames.includes('GURU')){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets['GURU'],{header:1,defval:''});
+    let found=false;
+    for(const row of rows){
+      if(String(row[0]).trim()==='Nama Guru'){found=true;continue;}
+      if(!found||!row[0])continue;
+      const nama=String(row[0]).trim();
+      const inisial=String(row[1]).trim();
+      if(!nama||!inisial||nama.startsWith('←'))continue;
+      guruInfo[inisial]={
+        nama,inisial,
+        hariKosong:[String(row[4]||'').trim()].filter(Boolean),
+        hariPiket:String(row[5]||'').trim(),
+        prioritas:parseInt(row[6])||1,
+      };
+    }
+  }
+
+  // ── Parse ALOKASI ──
+  if(!wb.SheetNames.includes('ALOKASI')){errors.push('Sheet ALOKASI tidak ditemukan');}
+  else{
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets['ALOKASI'],{header:1,defval:''});
+    dataAlokasi=[];let found=false;
+    let lastNama='',lastInisial='',lastHariKosong=[],lastHariPiket='',lastPrioritas=1;
+    // Posisi kolom — deteksi otomatis dari header
+    let iNama=0,iInisial=1,iHK1=2,iHK2=3,iPiket=4,iPrioritas=5,iMapel=6,iKode=7,iKelasStart=8;
+
+    for(const row of rows){
+      const r0=String(row[0]).trim();
+      if(r0==='Nama Guru'){
+        found=true;
+        // Deteksi posisi tiap kolom
+        row.forEach((v,i)=>{
+          const s=String(v).trim();
+          if(s==='Nama Guru')iNama=i;
+          else if(s==='Inisial')iInisial=i;
+          else if(s==='Hari Kosong 1')iHK1=i;
+          else if(s==='Hari Kosong 2')iHK2=i;
+          else if(s==='Hari Piket')iPiket=i;
+          else if(s.startsWith('Prioritas'))iPrioritas=i;
+          else if(s==='Mata Pelajaran'||s==='Mapel')iMapel=i;
+          else if(s==='Kode Mapel'||s==='Kode')iKode=i;
+        });
+        // Kolom kelas mulai setelah Kode Mapel
+        iKelasStart=iKode+1;
+        continue;
+      }
+      if(!found)continue;
+      if(r0.startsWith('←')||r0.startsWith('(')||r0.startsWith('Prioritas'))continue;
+
+      const nama=String(row[iNama]||'').trim();
+      const mapelNama=String(row[iMapel]||'').trim();
+      if(!mapelNama)continue;
+
+      if(nama){
+        lastNama=nama;
+        lastInisial=String(row[iInisial]||'').trim();
+        lastHariKosong=[String(row[iHK1]||'').trim(),String(row[iHK2]||'').trim()].filter(Boolean);
+        lastHariPiket=String(row[iPiket]||'').trim();
+        lastPrioritas=parseInt(row[iPrioritas])||1;
+        // Fallback inisial kalau kosong
+        if(!lastInisial) lastInisial=nama.split(',')[0].split(' ').map(w=>w[0]).join('').toUpperCase().substring(0,3);
+      }
+
+      const kodeMapel=String(row[iKode]||'').trim()||dataMapel.find(m=>m.nama===mapelNama)?.kode||'??';
+      const alokasi={};
+      for(let i=iKelasStart;i<row.length;i++){
+        const jp=parseInt(row[i])||0;
+        // Nama kelas dari header row
+        if(jp>0){
+          // Cari nama kelas dari posisi ini — ambil dari rows yang ada header Nama Guru
+          const kelasNama=String(rows.find(r=>String(r[0]).trim()==='Nama Guru')?.[i]||'').trim();
+          if(kelasNama) alokasi[kelasNama]=jp;
+        }
+      }
+      if(Object.keys(alokasi).length>0){
+        dataAlokasi.push({
+          nama:lastNama,inisial:lastInisial,
+          hariKosong:lastHariKosong,hariPiket:lastHariPiket,
+          prioritas:lastPrioritas,
+          mapel:mapelNama,kodeMapel,alokasi
+        });
+      }
+    }
+    if(!dataAlokasi.length)errors.push('ALOKASI kosong — isi JP per guru per kelas');
+  }
+
+  // ── Parse WALI_KELAS ──
+  dataWali={};
+  if(wb.SheetNames.includes('WALI_KELAS')){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets['WALI_KELAS'],{header:1,defval:''});
+    let found=false;
+    for(const row of rows){
+      if(String(row[0]).trim()==='Kelas'){found=true;continue;}
+      if(!found||!row[0])continue;
+      const kelas=String(row[0]).trim();
+      const wali=String(row[1]||'').trim();
+      if(kelas&&wali)dataWali[kelas]=wali;
+    }
+  }
+
+  const status=document.getElementById('upload-status');
+  status.style.display='block';
+  if(errors.length){
+    status.innerHTML=errors.map(e=>'<div class="alert alert-err">❌ '+e+'</div>').join('');
+    document.getElementById('btn-lanjut-generate').disabled=true;return;
+  }
+
+  const guruUnik=new Set(dataAlokasi.map(a=>a.inisial)).size;
+  const waliCount=Object.keys(dataWali).length;
+  status.innerHTML='<div class="alert alert-ok">✅ Berhasil: <strong>'+guruUnik+' guru</strong>, <strong>'+dataMapel.length+' mapel</strong>, <strong>'+dataAlokasi.length+' entri alokasi</strong>, <strong>'+waliCount+' wali kelas</strong></div>';
+  document.getElementById('btn-lanjut-generate').disabled=false;
+  toast('Data terbaca: '+guruUnik+' guru, '+dataAlokasi.length+' entri');
+}
+
+// ═══════════════════════════════════════════════════
+// PAGE 4: VALIDASI & GENERATE
+// ═══════════════════════════════════════════════════
+function validasiData(){
+  cfg.kelas=buatKelas(cfg.rombel);
+  const errors=[],warnings=[];
+  let totalSlot=0;HARI.forEach(h=>totalSlot+=(cfg.jamMasuk[h]?.nJP||0)*cfg.kelas.length);
+  let totalJP=0;dataAlokasi.forEach(a=>Object.values(a.alokasi).forEach(jp=>totalJP+=jp));
+  if(totalJP>totalSlot)errors.push('Total JP ('+totalJP+') melebihi slot tersedia ('+totalSlot+')');
+  else if(totalJP>totalSlot*0.95)warnings.push('Kapasitas hampir penuh ('+totalJP+'/'+totalSlot+'). Kemungkinan ada slot yang tidak bisa diisi karena fragmentasi.');
+
+  // Cek per kelas
+  const jpPerKelas={};
+  dataAlokasi.forEach(a=>Object.entries(a.alokasi).forEach(([k,jp])=>jpPerKelas[k]=(jpPerKelas[k]||0)+jp));
+  let kelasMepet=[];
+  Object.entries(jpPerKelas).forEach(([k,jp])=>{
+    let slot=0;HARI.forEach(h=>slot+=cfg.jamMasuk[h]?.nJP||0);
+    if(slot-jp<=3)kelasMepet.push(k+' (sisa '+(slot-jp)+')');
+  });
+  if(kelasMepet.length>0)warnings.push('Kelas dengan sisa slot ≤3 (rawan fragmentasi): '+kelasMepet.join(', ')+'. Kurangi JP atau sistem akan retry 10x.');
+  const namaMapelList=dataMapel.map(m=>m.nama);
+  const warnSet=new Set();
+  dataAlokasi.forEach(a=>{
+    if(!namaMapelList.includes(a.mapel)&&!warnSet.has('m'+a.mapel)){
+      warnings.push('Mapel "'+a.mapel+'" tidak ada di sheet MAPEL');warnSet.add('m'+a.mapel);
+    }
+  });
+
+  let html='';
+  if(!errors.length&&!warnings.length)html='<div class="alert alert-ok">✅ Semua validasi lolos! Siap generate.</div>';
+  errors.forEach(e=>html+='<div class="alert alert-err">❌ '+e+'</div>');
+  warnings.forEach(w=>html+='<div class="alert alert-warn">⚠️ '+w+'</div>');
+  if(!errors.length){
+    const guruUnik=new Set(dataAlokasi.map(a=>a.inisial)).size;
+    html+='<div class="stats">'+
+      '<div class="stat-card"><div class="stat-val">'+totalJP+'</div><div class="stat-lbl">Total JP/Minggu</div></div>'+
+      '<div class="stat-card"><div class="stat-val">'+totalSlot+'</div><div class="stat-lbl">Slot Tersedia</div></div>'+
+      '<div class="stat-card"><div class="stat-val">'+cfg.kelas.length+'</div><div class="stat-lbl">Kelas</div></div>'+
+      '<div class="stat-card"><div class="stat-val">'+guruUnik+'</div><div class="stat-lbl">Guru</div></div>'+
+      '</div>';
+    document.getElementById('btn-generate').style.display='inline-flex';
+    document.getElementById('generate-section').style.display='block';
+  }
+  document.getElementById('validasi-result').innerHTML=html;
+  document.getElementById('btn-validasi').textContent='🔍 Validasi Ulang';
+  // Reset tombol generate supaya bisa klik ulang
+  const btnGen=document.getElementById('btn-generate');
+  btnGen.style.display=errors.length?'none':'inline-flex';
+  btnGen.disabled=false;
+}
+
+function cariSlot(jadwal,hari,kelas,inisial,sesJP,prioritasAngka,nJP){
+  const p=parseInt(prioritasAngka)||1;
+  let range=Array.from({length:nJP},(_,i)=>i+1);
+  if(p===2)range=range.filter(jp=>jp<=4);
+  else if(p===3)range=range.filter(jp=>jp<nJP);
+  else if(p===4)range=range.filter(jp=>jp>1);
+  else if(p===5)range=range.filter(jp=>jp<=4&&jp<nJP);
+  if(range.filter(s=>s+sesJP-1<=nJP).length===0)
+    range=Array.from({length:nJP},(_,i)=>i+1);
+
+  let validStarts=range.filter(s=>s+sesJP-1<=nJP);
+
+  // Filter: tidak bentrok kelas & guru
+  let kandidatSlot=shuffle(validStarts).filter(start=>{
+    const slots=Array.from({length:sesJP},(_,i)=>start+i);
+    if(!slots.every(jp=>!jadwal[hari][jp]?.[kelas]))return false;
+    if(!slots.every(jp=>!Object.values(jadwal[hari][jp]||{}).some(isi=>isi&&isi.inisial===inisial)))return false;
+    return true;
+  });
+
+  if(kandidatSlot.length===0)return null;
+
+  if(sesJP>=3){
+    // Cek apakah sisa slot setelah diisi bisa diisi penuh (tidak ada slot terisolasi)
+    // Gunakan fungsi rekursif: bisakah sisa diisi dengan 3JP dan 2JP?
+    function bisaDiisi(kosong){
+      if(kosong.length===0) return true;
+      if(kosong.length===1) return false; // 1 slot terisolasi → tidak bisa
+      // Coba isi dengan 2JP berurutan dari depan
+      if(kosong[1]===kosong[0]+1){
+        if(bisaDiisi(kosong.slice(2))) return true;
+      }
+      // Coba isi dengan 3JP berurutan dari depan
+      if(kosong.length>=3&&kosong[1]===kosong[0]+1&&kosong[2]===kosong[0]+2){
+        if(bisaDiisi(kosong.slice(3))) return true;
+      }
+      return false;
+    }
+
+    const aman=[];
+    const biasa=[];
+    for(const start of kandidatSlot){
+      const slots=Array.from({length:sesJP},(_,i)=>start+i);
+      const sisaKosong=[];
+      for(let jp=1;jp<=nJP;jp++){
+        if(!slots.includes(jp)&&!jadwal[hari][jp]?.[kelas])sisaKosong.push(jp);
+      }
+      if(bisaDiisi(sisaKosong)) aman.push(start);
+      else biasa.push(start);
+    }
+    const urutan=[...shuffle(aman),...shuffle(biasa)];
+    if(urutan.length===0)return null;
+    return Array.from({length:sesJP},(_,i)=>urutan[0]+i);
+  }
+
+  // 2JP: cari slot yang sisanya bisa diisi penuh
+  // Pisah aman (sisa bisa diisi) dan biasa
+  const aman2=[];const biasa2=[];
+  for(const start of kandidatSlot){
+    const slots=Array.from({length:sesJP},(_,i)=>start+i);
+    const sisaKosong=[];
+    for(let jp=1;jp<=nJP;jp++){
+      if(!slots.includes(jp)&&!jadwal[hari][jp]?.[kelas])sisaKosong.push(jp);
+    }
+    // Gunakan bisaDiisi dari cariSlot scope (didefinisikan di bawah sesJP>=3)
+    // Untuk 2JP, cek sisa bisa diisi 3JP+2JP atau 2JP saja
+    function bdLocal(k){
+      if(k.length===0)return true;
+      if(k.length===1)return false;
+      if(k[1]===k[0]+1){if(bdLocal(k.slice(2)))return true;}
+      if(k.length>=3&&k[1]===k[0]+1&&k[2]===k[0]+2){if(bdLocal(k.slice(3)))return true;}
+      return false;
+    }
+    if(bdLocal(sisaKosong))aman2.push(start);
+    else biasa2.push(start);
+  }
+  const urutan2=[...shuffle(aman2),...shuffle(biasa2)];
+  if(urutan2.length===0)return null;
+  return Array.from({length:sesJP},(_,i)=>urutan2[0]+i);
+}
+
+// ── Hitung sesi JP secara cerdas ──
+// Pola dari template dipakai kalau total JP cocok.
+// Kalau tidak cocok → pakai pola cerdas maks 3JP per sesi, diacak urutannya.
+function hitungSesi(jpTotal, polaTemplate){
+  if(jpTotal<=0)return[];
+  // Cek pola template dulu — kalau total cocok, pakai itu
+  if(polaTemplate&&polaTemplate.length>0){
+    const sum=polaTemplate.reduce((s,p)=>s+p,0);
+    if(sum===jpTotal){
+      // Urutkan 3JP duluan, lalu 2JP
+      const besar=polaTemplate.filter(p=>p>=3);
+      const kecil=shuffle(polaTemplate.filter(p=>p<3));
+      return [...besar,...kecil];
+    }
+  }
+  // Pola default berdasarkan total JP
+  if(jpTotal===1)return[1];
+  if(jpTotal===2)return[2];
+  if(jpTotal===3)return[3];
+  if(jpTotal===4)return[2,2];
+  if(jpTotal===5)return shuffle([3,2]);
+  if(jpTotal===6)return[3,3];      // default 3+3 kalau tidak ada template
+  if(jpTotal===7)return[3,2,2];
+  if(jpTotal===8)return[3,3,2];
+  if(jpTotal===9)return[3,3,3];
+  if(jpTotal===10)return[3,3,2,2];
+  const sessions=[];let sisa=jpTotal;
+  while(sisa>0){
+    if(sisa===4){sessions.push(2);sessions.push(2);sisa=0;}
+    else if(sisa<=3){sessions.push(sisa);sisa=0;}
+    else{sessions.push(3);sisa-=3;}
+  }
+  return sessions;
+}
+
+const MAX_RETRY = 15;
+
+async function generateDenganRetry(){
+  document.getElementById('btn-generate').disabled=true;
+  const progBar=document.getElementById('progress-bar');
+  const progTxt=document.getElementById('progress-text');
+  document.getElementById('generate-section').style.display='block';
+
+  let hasilTerbaik=null;
+  let failTerbaik=Infinity;
+  let constraintTerbaik=[];
+
+  for(let attempt=1; attempt<=MAX_RETRY; attempt++){
+    progTxt.textContent=`Percobaan ${attempt}/${MAX_RETRY}...`;
+    progBar.style.width=(((attempt-1)/MAX_RETRY)*100)+'%';
+    await new Promise(r=>setTimeout(r,0));
+
+    const {jadwal, constraintFail} = await jalankanGenerate((pct, msg)=>{
+      const base = ((attempt-1)/MAX_RETRY)*100;
+      const range = (1/MAX_RETRY)*100;
+      progBar.style.width=(base + pct/100*range)+'%';
+      progTxt.textContent=`Percobaan ${attempt}/${MAX_RETRY}: ${msg}`;
+    });
+
+    const gagal = constraintFail.filter(c=>c.startsWith('❌')).length;
+    if(gagal < failTerbaik){
+      failTerbaik = gagal;
+      hasilTerbaik = jadwal;
+      constraintTerbaik = constraintFail;
+    }
+
+    // Kalau sudah sempurna tidak perlu retry
+    if(failTerbaik === 0) break;
+  }
+
+  jadwalHasil = hasilTerbaik;
+  progBar.style.width='100%';
+  progTxt.textContent=`✅ Selesai! Hasil terbaik dari ${MAX_RETRY} percobaan — ${failTerbaik} gagal`;
+  setTimeout(()=>{tampilHasil(constraintTerbaik);gotoStep(5);},600);
+}
+
+async function jalankanGenerate(onProgress){
+  cfg.kelas = buatKelas(cfg.rombel);
+
+  // Init jadwal kosong
+  const jadwal = {};
+  HARI.forEach(h => {
+    jadwal[h] = {};
+    const nJP = cfg.jamMasuk[h]?.nJP || 0;
+    for(let jp = 1; jp <= nJP; jp++){
+      jadwal[h][jp] = {};
+      cfg.kelas.forEach(k => jadwal[h][jp][k] = null);
+    }
+  });
+
+  // bisaDiisi: sisa slot bisa diisi tanpa 1JP terisolasi
+  function bisaDiisi(k){
+    if(!k.length) return true;
+    if(k.length === 1) return false;
+    if(k[1] === k[0]+1 && bisaDiisi(k.slice(2))) return true;
+    if(k.length >= 3 && k[1] === k[0]+1 && k[2] === k[0]+2 && bisaDiisi(k.slice(3))) return true;
+    return false;
+  }
+
+  // Zona valid posisi 3JP
+  function zonaValid(nJP){
+    const z = [];
+    for(let s = 1; s <= nJP-2; s++){
+      const sisa = Array.from({length:nJP},(_,i)=>i+1).filter(j=>j<s||j>s+2);
+      if(bisaDiisi(sisa)) z.push(s);
+    }
+    return z;
+  }
+
+  // Kuota 3JP per kelas per hari
+  const kuota3 = {};
+  const KUOTA_MAP = {1:0,2:0,3:1,4:0,5:1,6:2,7:1,8:2,9:3,10:2};
+  HARI.forEach(h => {
+    const nJP = cfg.jamMasuk[h]?.nJP || 0;
+    const max = KUOTA_MAP[nJP] || 0;
+    kuota3[h] = {};
+    cfg.kelas.forEach(k => kuota3[h][k] = {max, used:0});
+  });
+
+  // zonaGuru[inisial][hari] = [starts used]
+  const zonaGuru = {};
+  function getZG(ini,h){ if(!zonaGuru[ini]) zonaGuru[ini]={}; if(!zonaGuru[ini][h]) zonaGuru[ini][h]=[]; return zonaGuru[ini][h]; }
+  function zonaOk(ini,h,s){ return getZG(ini,h).every(u => s>=u+3 || s+2<u); }
+  function addZona(ini,h,s){ getZG(ini,h).push(s); }
+
+  // hariDipakai per inisial-mapel-kelas
+  const hdMap = {};
+  function getHD(ini,mp,k){ const key=ini+'|'+mp+'|'+k; if(!hdMap[key]) hdMap[key]=[]; return hdMap[key]; }
+
+  const constraintFail = [];
+
+  // Expand tugas
+  const tugasSemua = [];
+  dataAlokasi.forEach(al => {
+    const mc = dataMapel.find(m=>m.nama===al.mapel);
+    const ini = al.inisial || al.nama.split(',')[0];
+    const kode = ini+'-'+(al.kodeMapel||'??');
+    Object.entries(al.alokasi).forEach(([kelas,jpTotal]) => {
+      hitungSesi(jpTotal, mc?.pola||[]).forEach(sesJP => {
+        tugasSemua.push({...al,inisial:ini,kodeTampil:kode,kelas,sesJP});
+      });
+    });
+  });
+
+  const total = tugasSemua.length;
+  let done = 0;
+
+  // Sort interleave: 3JP dulu, round-robin antar guru
+  function interleave(list){
+    const byG = {};
+    list.forEach(t => { if(!byG[t.inisial]) byG[t.inisial]=[]; byG[t.inisial].push(t); });
+    const groups = shuffle(Object.values(byG));
+    const out = [];
+    const mx = Math.max(...groups.map(g=>g.length), 0);
+    for(let i=0;i<mx;i++) for(const g of shuffle(groups)) if(g[i]) out.push(g[i]);
+    return out;
+  }
+  function sortTahap(list){
+    return [...interleave(list.filter(t=>t.sesJP>=3)), ...interleave(list.filter(t=>t.sesJP<3))];
+  }
+
+  const tahap1 = sortTahap(tugasSemua.filter(t=>parseInt(t.prioritas||1)>=2));
+  const tahap2 = sortTahap(tugasSemua.filter(t=>parseInt(t.prioritas||1)<2&&(t.hariKosong||[]).length>0));
+  const tahap3 = sortTahap(tugasSemua.filter(t=>parseInt(t.prioritas||1)<2&&!(t.hariKosong||[]).length));
+
+  // Cari slot terbaik di hari tertentu
+  function cariSlot(hari, kelas, inisial, sesJP){
+    const nJP = cfg.jamMasuk[hari]?.nJP || 0;
+    if(!nJP) return null;
+    const starts = Array.from({length:nJP-sesJP+1},(_,i)=>i+1);
+
+    if(sesJP >= 3){
+      const zv = zonaValid(nJP);
+      // Level A: zona valid + zona guru ok + kuota ok
+      const A = shuffle(starts.filter(s => zv.includes(s) && zonaOk(inisial,hari,s) && kuota3[hari]?.[kelas]?.used < kuota3[hari]?.[kelas]?.max));
+      // Level B: zona valid saja (abaikan zona guru overlap)
+      const B = shuffle(starts.filter(s => zv.includes(s) && !A.includes(s)));
+      // Level C: posisi apapun TAPI tetap larang hari dengan n3=0
+      const C = kuota3[hari]?.[kelas]?.max === 0 ? [] : shuffle(starts.filter(s => !A.includes(s) && !B.includes(s)));
+
+      for(const s of [...A,...B,...C]){
+        const slots = Array.from({length:sesJP},(_,i)=>s+i);
+        if(!slots.every(jp=>jadwal[hari][jp]?.[kelas]===null)) continue;
+        if(!slots.every(jp=>!Object.values(jadwal[hari][jp]||{}).some(x=>x&&x.inisial===inisial))) continue;
+        return {slots, start:s, level: A.includes(s)?'A':B.includes(s)?'B':'C'};
+      }
+    } else {
+      // 2JP: utamakan tidak bersebelahan dengan sesi yang sama
+      const aman=[], biasa=[], fallback=[];
+      for(const s of shuffle(starts)){
+        const slots = Array.from({length:sesJP},(_,i)=>s+i);
+        if(!slots.every(jp=>jadwal[hari][jp]?.[kelas]===null)) continue;
+        if(!slots.every(jp=>!Object.values(jadwal[hari][jp]||{}).some(x=>x&&x.inisial===inisial))) continue;
+        const adjPrev = s>1 && jadwal[hari][s-1]?.[kelas]?.inisial===inisial;
+        const adjNext = (s+sesJP)<=nJP && jadwal[hari][s+sesJP]?.[kelas]?.inisial===inisial;
+        const sisa = Array.from({length:nJP},(_,i)=>i+1).filter(j=>!slots.includes(j)&&jadwal[hari][j]?.[kelas]===null);
+        const ok = bisaDiisi(sisa);
+        if(!adjPrev && !adjNext && ok) aman.push(s);
+        else if(!adjPrev && !adjNext) biasa.push(s);
+        else fallback.push(s);
+      }
+      for(const s of [...aman,...biasa,...fallback]){
+        const slots = Array.from({length:sesJP},(_,i)=>s+i);
+        if(!slots.every(jp=>jadwal[hari][jp]?.[kelas]===null)) continue;
+        if(!slots.every(jp=>!Object.values(jadwal[hari][jp]||{}).some(x=>x&&x.inisial===inisial))) continue;
+        return {slots, start:s};
+      }
+    }
+    return null;
+  }
+
+  // Assign 1 tugas — coba semua hari, kalau gagal paksa masuk slot kosong manapun
+  async function assignTugas(t, label){
+    const {inisial, kodeTampil, kelas, sesJP, hariKosong, prioritas, mapel} = t;
+    const hariAktif = HARI.filter(h=>!(hariKosong||[]).includes(h));
+    const hd = getHD(inisial, mapel, kelas);
+    let kandidat = hariAktif.filter(h=>!hd.includes(h));
+    if(!kandidat.length) kandidat = hariAktif; // semua hari sudah dipakai, terpaksa repeat
+
+    kandidat = shuffle(kandidat);
+
+    // Utamakan hari yang cocok
+    const prioritasHari = kandidat.filter(h => {
+      if(sesJP>=3){
+        const nJP=cfg.jamMasuk[h]?.nJP||0;
+        return kuota3[h]?.[kelas]?.used < kuota3[h]?.[kelas]?.max
+          && zonaValid(nJP).some(s=>zonaOk(inisial,h,s));
+      } else {
+        const nJP=cfg.jamMasuk[h]?.nJP||0;
+        for(let s=1;s<=nJP-1;s++){
+          if(jadwal[h][s]?.[kelas]===null && jadwal[h][s+1]?.[kelas]===null
+            && !Object.values(jadwal[h][s]||{}).some(x=>x&&x.inisial===inisial)
+            && !Object.values(jadwal[h][s+1]||{}).some(x=>x&&x.inisial===inisial)) return true;
+        }
+        return false;
+      }
+    });
+    const urutanHari = [...prioritasHari, ...kandidat.filter(h=>!prioritasHari.includes(h))];
+
+    for(const hari of urutanHari){
+      const r = cariSlot(hari, kelas, inisial, sesJP);
+      if(r){
+        r.slots.forEach(jp => jadwal[hari][jp][kelas] = {guru:t.nama,inisial,mapel,kode:kodeTampil});
+        if(sesJP>=3){ if(kuota3[hari]?.[kelas]) kuota3[hari][kelas].used++; addZona(inisial,hari,r.start); }
+        hd.push(hari);
+        return;
+      }
+    }
+
+    // PAKSA: cari slot kosong manapun tanpa cek apapun kecuali kelas kosong dan guru tidak bentrok
+    for(const hari of shuffle(hariAktif)){
+      const nJP = cfg.jamMasuk[hari]?.nJP||0;
+      for(let s=1;s<=nJP-sesJP+1;s++){
+        const slots = Array.from({length:sesJP},(_,i)=>s+i);
+        if(!slots.every(jp=>jadwal[hari][jp]?.[kelas]===null)) continue;
+        if(!slots.every(jp=>!Object.values(jadwal[hari][jp]||{}).some(x=>x&&x.inisial===inisial))) continue;
+        slots.forEach(jp => jadwal[hari][jp][kelas] = {guru:t.nama,inisial,mapel,kode:kodeTampil});
+        hd.push(hari);
+        return;
+      }
+    }
+
+    // PAKSA TOTAL: abaikan semua constraint — harus masuk
+    for(const hari of shuffle(hariAktif)){
+      const nJP = cfg.jamMasuk[hari]?.nJP||0;
+      for(let s=1;s<=nJP-sesJP+1;s++){
+        const slots = Array.from({length:sesJP},(_,i)=>s+i);
+        if(!slots.every(jp=>jadwal[hari][jp]?.[kelas]===null)) continue;
+        slots.forEach(jp => jadwal[hari][jp][kelas] = {guru:t.nama,inisial,mapel,kode:kodeTampil});
+        hd.push(hari);
+        return;
+      }
+    }
+
+    constraintFail.push('❌ GAGAL: '+inisial+' — '+mapel+' di '+kelas+' ('+sesJP+'JP)');
+  }
+
+  async function prosesTahap(list, label){
+    for(const t of list){
+      await assignTugas(t, label);
+      done++;
+      const pct = Math.round(done/total*100);
+      if(onProgress) onProgress(pct, t.nama+' — '+t.mapel);
+      else{
+        document.getElementById('progress-bar').style.width = pct+'%';
+        document.getElementById('progress-text').textContent = label+': '+t.nama+' ('+done+'/'+total+')';
+      }
+      await new Promise(r=>setTimeout(r,0));
+    }
+  }
+
+  await prosesTahap(tahap1,'Tahap 1');
+  await prosesTahap(tahap2,'Tahap 2');
+  await prosesTahap(tahap3,'Tahap 3');
+
+  // ── PHASE 2: Resolve bentrok — kumpulkan semua sesi bentrok per guru per hari, reassign ulang ──
+  for(let iter=0; iter<20; iter++){
+    let adaBentrok = false;
+
+    // Kumpulkan semua bentrok: {inisial, hari, kelas, isi}[]
+    const bentrokList = [];
+    for(const hari of HARI){
+      const nJP = cfg.jamMasuk[hari]?.nJP||0;
+      // Scan per JP — kumpulkan inisial yang muncul di >1 kelas
+      const guruKelas = {}; // inisial -> Set of kelas
+      for(let jp=1;jp<=nJP;jp++){
+        cfg.kelas.forEach(k=>{
+          const isi = jadwal[hari][jp]?.[k];
+          if(isi){
+            if(!guruKelas[isi.inisial]) guruKelas[isi.inisial] = new Set();
+            guruKelas[isi.inisial].add(k);
+          }
+        });
+      }
+      // Guru yang bentrok di hari ini
+      for(const [inisial, kelasSet] of Object.entries(guruKelas)){
+        if(kelasSet.size <= 1) continue;
+        adaBentrok = true;
+        // Kumpulkan semua sesi guru ini di hari ini per kelas
+        // Pertahankan kelas pertama (alphabetical), angkat sesi kelas lain
+        const kelasList = [...kelasSet].sort();
+        // Pertahankan kelas[0], hapus sisanya dari hari ini
+        for(let ki=1; ki<kelasList.length; ki++){
+          const kelas = kelasList[ki];
+          // Kumpulkan semua sesi guru ini di kelas ini di hari ini
+          const sesiDiHari = [];
+          for(let jp=1;jp<=nJP;jp++){
+            if(jadwal[hari][jp]?.[kelas]?.inisial === inisial){
+              sesiDiHari.push({jp, isi:{...jadwal[hari][jp][kelas]}});
+              jadwal[hari][jp][kelas] = null; // hapus dulu
+            }
+          }
+          if(!sesiDiHari.length) continue;
+
+          // Deteksi berapa sesJP: hitung sesi berurutan
+          const jams = sesiDiHari.map(s=>s.jp).sort((a,b)=>a-b);
+          const isiRef = sesiDiHari[0].isi;
+          const hariKosong = dataAlokasi.find(a=>a.inisial===inisial)?.hariKosong||[];
+          const hd = getHD(inisial, isiRef.mapel, kelas);
+
+          // Pecah jams jadi sesi-sesi berurutan
+          const sesiArr = [];
+          let i=0;
+          while(i<jams.length){
+            let s=1;
+            while(i+s<jams.length && jams[i+s]===jams[i]+s) s++;
+            sesiArr.push(s);
+            i+=s;
+          }
+
+          // Coba assign ulang setiap sesi ke hari lain
+          for(const sesJP of sesiArr){
+            const hariCoba = shuffle(HARI.filter(h=>
+              h!==hari &&
+              !hariKosong.includes(h) &&
+              !hd.includes(h)
+            ));
+            const hariAll = [...hariCoba, ...shuffle(HARI.filter(h=>
+              h!==hari && !hariKosong.includes(h) && !hariCoba.includes(h)
+            ))];
+            let pindah = false;
+            for(const h2 of hariAll){
+              const nJP2 = cfg.jamMasuk[h2]?.nJP||0;
+              if(sesJP>=3 && kuota3[h2]?.[kelas]?.max===0) continue;
+              const r = cariSlot(h2, kelas, inisial, sesJP);
+              if(r){
+                r.slots.forEach(jp=>jadwal[h2][jp][kelas]={...isiRef,sesJP});
+                if(!hd.includes(h2)) hd.push(h2);
+                if(sesJP>=3 && kuota3[h2]?.[kelas]) kuota3[h2][kelas].used++;
+                pindah=true; break;
+              }
+            }
+            if(!pindah){
+              // Kembalikan ke hari asal (tetap bentrok, akan dihandle iterasi berikutnya)
+              // Cari posisi kosong di hari asal
+              const nJPAsal = cfg.jamMasuk[hari]?.nJP||0;
+              for(let s=1;s<=nJPAsal-sesJP+1;s++){
+                const slots = Array.from({length:sesJP},(_,ix)=>s+ix);
+                if(slots.every(jp=>jadwal[hari][jp]?.[kelas]===null) &&
+                   slots.every(jp=>!Object.values(jadwal[hari][jp]||{}).some(x=>x&&x.inisial===inisial))){
+                  slots.forEach(jp=>jadwal[hari][jp][kelas]={...isiRef,sesJP});
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if(!adaBentrok) break;
+  }
+
+  // ── PHASE 3: Fix fragmentasi (1JP terisolasi) ──
+  HARI.forEach(hari=>{
+    const nJP = cfg.jamMasuk[hari]?.nJP||0;
+    cfg.kelas.forEach(kelas=>{
+      // Cari slot kosong
+      const kosong = Array.from({length:nJP},(_,i)=>i+1).filter(jp=>!jadwal[hari][jp]?.[kelas]);
+      if(!bisaDiisi(kosong)){
+        // Ada fragmentasi — cari 1 slot terisolasi dan swap dengan sesi bersebelahan
+        for(const jp of kosong){
+          const prev = jp>1 && jadwal[hari][jp-1]?.[kelas];
+          const next = jp<nJP && jadwal[hari][jp+1]?.[kelas];
+          // Kalau ada sesi 2JP di JP-1 dan JP+1 kosong juga — coba geser
+          if(prev && !next){
+            // Geser sesi sebelumnya ke JP, JP-1 jadi kosong (jika prev punya pasangan di JP-2)
+            const pp = jp>2 && jadwal[hari][jp-2]?.[kelas];
+            if(pp && pp.inisial===prev.inisial){
+              // Punya sesi 2JP di JP-2,JP-1 → geser jadi JP-1,JP
+              jadwal[hari][jp][kelas] = {...prev};
+              jadwal[hari][jp-2][kelas] = null;
+            }
+          }
+        }
+      }
+    });
+  });
+
+  return {jadwal, constraintFail};
+}
+
+function tampilHasil(constraintFail){
+  let filled=0,total=0;
+  HARI.forEach(h=>{const nJP=cfg.jamMasuk[h]?.nJP||0;cfg.kelas.forEach(k=>{for(let jp=1;jp<=nJP;jp++){total++;if(jadwalHasil[h][jp]?.[k])filled++;}});});
+
+  document.getElementById('result-stats').innerHTML=
+    '<div class="stat-card"><div class="stat-val">'+filled+'</div><div class="stat-lbl">JP Terisi</div></div>'+
+    '<div class="stat-card"><div class="stat-val">'+(total-filled)+'</div><div class="stat-lbl">Slot Kosong</div></div>'+
+    '<div class="stat-card"><div class="stat-val">'+Math.round(filled/total*100)+'%</div><div class="stat-lbl">Terisi</div></div>'+
+    '<div class="stat-card"><div class="stat-val">'+constraintFail.filter(c=>c.startsWith('❌')).length+'</div><div class="stat-lbl">Gagal Assign</div></div>';
+
+  let cr='';
+  if(!constraintFail.length)cr='<div class="alert alert-ok">✅ Semua constraint terpenuhi!</div>';
+  else{
+    constraintFail.filter(c=>c.startsWith('❌')).forEach(c=>cr+='<div class="alert alert-err">'+c+'</div>');
+    const warn=constraintFail.filter(c=>!c.startsWith('❌'));
+    if(warn.length)cr+='<div class="alert alert-warn">⚠️ '+warn.length+' constraint tidak terpenuhi penuh</div>';
+  }
+  document.getElementById('constraint-report').innerHTML=cr;
+
+  // Preview kelas pertama
+  const k0=cfg.kelas[0];
+  let tbl='<div class="tbl-wrap"><table><thead><tr><th>Hari</th><th>JP</th><th>Jam</th><th>Kode</th><th>Mapel</th></tr></thead><tbody>';
+  HARI.forEach(h=>{hitungJamPerHari(h).forEach(s=>{
+    const isi=jadwalHasil[h][s.jp]?.[k0];
+    tbl+='<tr><td style="font-weight:700;color:var(--text2)">'+h+'</td><td class="center">'+s.jp+'</td>'+
+      '<td class="center" style="font-family:monospace;font-size:10px">'+s.mulai+'–'+s.selesai+'</td>'+
+      '<td class="center" style="font-weight:700;color:var(--text3)">'+(isi?isi.kode:'—')+'</td>'+
+      '<td>'+(isi?isi.mapel:'<span style="color:var(--text-muted)">Kosong</span>')+'</td></tr>';
+  });});
+  tbl+='</tbody></table></div>';
+  document.getElementById('preview-jadwal').innerHTML=
+    '<div style="padding:7px 12px;background:var(--surface2);font-size:10px;font-weight:700;color:var(--text3);border-radius:8px 8px 0 0">Kelas '+k0+(dataWali[k0]?' — Wali: '+dataWali[k0]:'')+'</div>'+tbl;
+}
+
+// ─── DOWNLOAD MATRIKS (1 sheet, format file asli) ──
+function downloadMatriks(){
+  if(!jadwalHasil) return;
+  const wb = XLSX.utils.book_new();
+  const ns = document.getElementById('nama-sekolah').value;
+  const ta = document.getElementById('tahun-ajaran').value;
+  const kepsek = document.getElementById('nama-kepsek').value;
+  const nipK = document.getElementById('nip-kepsek').value;
+  const wakasek = document.getElementById('nama-wakasek').value;
+  const nipW = document.getElementById('nip-wakasek').value;
+  const tempat = document.getElementById('tempat-ttd').value;
+
+  const RUTIN = {
+    [document.getElementById('up-hari').value]:{label:'UPACARA BENDERA',mulai:document.getElementById('up-mulai').value,dur:parseInt(document.getElementById('up-dur').value)},
+    [document.getElementById('ag-hari').value]:{label:'BACA SURAT YASIN',mulai:document.getElementById('ag-mulai').value,dur:parseInt(document.getElementById('ag-dur').value)},
+    [document.getElementById('sn-hari').value]:{label:'SENAM',mulai:document.getElementById('sn-mulai').value,dur:parseInt(document.getElementById('sn-dur').value)},
+  };
+
+  const piketHari = {};
+  dataAlokasi.forEach(a=>{
+    if(a.hariPiket && HARI.includes(a.hariPiket)){
+      if(!piketHari[a.hariPiket]) piketHari[a.hariPiket]=[];
+      if(!piketHari[a.hariPiket].includes(a.inisial)) piketHari[a.hariPiket].push(a.inisial);
+    }
+  });
+
+  const kelasVII = cfg.kelas.filter(k=>k.startsWith('VII-'));
+  const kelasVIII = cfg.kelas.filter(k=>k.startsWith('VIII'));
+  const kelasIX = cfg.kelas.filter(k=>k.startsWith('IX-'));
+  const kolomKelas = [...kelasVII,'',...kelasVIII,'',...kelasIX];
+
+  // Guru unik per inisial
+  const guruList = []; const seenIn = new Set();
+  dataAlokasi.forEach(a=>{ if(!seenIn.has(a.inisial)){seenIn.add(a.inisial);guruList.push({nama:a.nama,inisial:a.inisial});} });
+  guruList.sort((a,b)=>a.inisial.localeCompare(b.inisial));
+
+  function inisialWali(kelas){
+    const nama = dataWali[kelas]||''; if(!nama) return '';
+    const g = dataAlokasi.find(a=>a.nama===nama); if(g) return g.inisial;
+    return nama.split(',')[0].split(' ').filter(w=>w.length>1).map(w=>w[0]).join('').toUpperCase().slice(0,3);
+  }
+
+  // nKolKelas = 3(hari+jam+pukul) + kolomKelas.length + 1(piket)
+  const nKolKelas = 3 + kolomKelas.length + 1;
+  const nKolom = nKolKelas + 3; // +no +nama +inisial
+
+  const rows = [];
+  const merges = [];
+  let R = 0;
+  function addRow(arr){ rows.push(arr); return R++; }
+  function merge(r1,c1,r2,c2){ if(r2>=r1&&c2>=c1) merges.push({s:{r:r1,c:c1},e:{r:r2,c:c2}}); }
+
+  let guruIdx = 0;
+  // lastGuruRow: baris terakhir yang punya nama guru → untuk posisi kode mapel
+  let lastGuruRow = -1;
+
+  function addGuruToRow(row){
+    if(guruIdx < guruList.length){
+      row[nKolKelas] = guruIdx+1;
+      row[nKolKelas+1] = guruList[guruIdx].nama;
+      row[nKolKelas+2] = ': '+guruList[guruIdx].inisial;
+      lastGuruRow = R; // catat baris ini
+      guruIdx++;
+    }
+  }
+
+  // Judul
+  const j1=Array(nKolom).fill(''); j1[0]='JADWAL KEGIATAN BELAJAR MENGAJAR (KBM)';
+  merge(R,0,R,nKolKelas-1); addRow(j1);
+  const j2=Array(nKolom).fill(''); j2[0]='SEMESTER 2 TAHUN AJARAN '+ta;
+  merge(R,0,R,nKolKelas-1); addRow(j2);
+  addRow(Array(nKolom).fill(''));
+
+  // Header
+  const hGrp=Array(nKolom).fill('');
+  hGrp[0]='HARI'; hGrp[1]='JAM KE'; hGrp[2]='PUKUL';
+  hGrp[3]='KELAS/MATA PELAJARAN'; merge(R,3,R,nKolKelas-2);
+  hGrp[nKolKelas-1]='PIKET';
+  hGrp[nKolKelas+1]='NAMA GURU'; hGrp[nKolKelas+2]='KD';
+  addRow(hGrp);
+
+  // Nama kelas
+  const hKelas=Array(nKolom).fill('');
+  kolomKelas.forEach((k,i)=>hKelas[3+i]=k);
+  addRow(hKelas);
+
+  // Wali kelas
+  const hWali=Array(nKolom).fill('');
+  kolomKelas.forEach((k,i)=>hWali[3+i]=k?inisialWali(k):'');
+  addRow(hWali);
+
+  const HARI_URUT = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  HARI_URUT.forEach(hari=>{
+    if(!jadwalHasil[hari]) return;
+    const slots = hitungJamPerHari(hari);
+    if(!slots.length) return;
+    const piketList = piketHari[hari]||[];
+    let piketIdx = 0;
+    const hariStart = R;
+    let lastJPRow = -1;
+    let hariDitulis = false;
+
+    // Rutin pagi
+    if(RUTIN[hari]){
+      const r = RUTIN[hari];
+      const jmE = mnitToJam(jamToMnit(r.mulai)+r.dur);
+      const row=Array(nKolom).fill('');
+      row[0]=hari.toUpperCase(); row[2]=r.mulai+'-'+jmE;
+      row[3]=r.label; merge(R,3,R,nKolKelas-2);
+      row[nKolKelas-1]=piketList[piketIdx++]||'';
+      addGuruToRow(row); addRow(row);
+      hariDitulis = true;
+    }
+
+    const ist = cfg.istirahat[hari]||[];
+    slots.forEach(s=>{
+      // Istirahat sebelum JP ini
+      ist.forEach(ii=>{
+        if(ii && ii.setelahJP===s.jp-1){
+          const jpSblm = slots.find(sl=>sl.jp===s.jp-1);
+          if(jpSblm){
+            const istEnd = mnitToJam(jamToMnit(jpSblm.selesai)+ii.dur);
+            const row=Array(nKolom).fill('');
+            row[2]=jpSblm.selesai+'-'+istEnd;
+            row[3]='ISTIRAHAT'; merge(R,3,R,nKolKelas-2);
+            row[nKolKelas-1]=piketList[piketIdx++]||'';
+            addGuruToRow(row); addRow(row);
+          }
+        }
+      });
+
+      const row=Array(nKolom).fill('');
+      row[0] = hariDitulis?'':hari.toUpperCase();
+      if(!hariDitulis) hariDitulis=true;
+      row[1]=s.jp; row[2]=s.mulai+'-'+s.selesai;
+      kolomKelas.forEach((k,i)=>{
+        if(!k){row[3+i]='';return;}
+        const isi = jadwalHasil[hari][s.jp]?.[k];
+        row[3+i] = isi?isi.kode:'';
+      });
+      row[nKolKelas-1] = piketList[piketIdx++]||'';
+      addGuruToRow(row);
+      lastJPRow = R;
+      addRow(row);
+    });
+
+    if(lastJPRow>=hariStart) merge(hariStart,0,lastJPRow,0);
+
+    // Baris pemisah hanya antar hari (bukan setelah hari terakhir)
+    if(hari !== 'Sabtu'){
+      const sep=Array(nKolom).fill('');
+      addGuruToRow(sep);
+      addRow(sep);
+    }
+  });
+
+  // Wali kelas baris
+  const waliRow=Array(nKolom).fill('');
+  waliRow[0]='WALI KELAS';
+  kolomKelas.forEach((k,i)=>waliRow[3+i]=k?inisialWali(k):'');
+  addGuruToRow(waliRow);
+  addRow(waliRow);
+
+  // Sisa nama guru
+  while(guruIdx<guruList.length){
+    const gr=Array(nKolom).fill('');
+    addGuruToRow(gr);
+    addRow(gr);
+  }
+
+  // ── Kode mapel: tulis langsung ke rows[lastGuruRow+2] dst ──
+  const kodeMapelStartRow = lastGuruRow + 2;
+  // Pastikan ada cukup baris
+  while(rows.length <= kodeMapelStartRow + dataMapel.length){
+    addRow(Array(nKolom).fill(''));
+  }
+  // Tulis header
+  rows[kodeMapelStartRow][nKolKelas] = '';
+  rows[kodeMapelStartRow][nKolKelas+1] = 'KODE MATA PELAJARAN';
+  rows[kodeMapelStartRow][nKolKelas+2] = '';
+  // Tulis list mapel
+  dataMapel.forEach((m,i)=>{
+    const targetRow = kodeMapelStartRow + 1 + i;
+    while(rows.length <= targetRow) addRow(Array(nKolom).fill(''));
+    rows[targetRow][nKolKelas] = i+1;
+    rows[targetRow][nKolKelas+1] = m.nama;
+    rows[targetRow][nKolKelas+2] = m.kode;
+  });
+
+  // TTD
+  addRow(Array(nKolom).fill(''));
+  addRow(Array(nKolom).fill(''));
+  const t1=Array(nKolom).fill(''); t1[0]='Mengetahui,'; t1[nKolKelas-3]=tempat+', _______________'; addRow(t1);
+  const t2=Array(nKolom).fill(''); t2[0]='Kepala '+ns; t2[nKolKelas-3]='Wakil Kurikulum'; addRow(t2);
+  for(let i=0;i<4;i++) addRow(Array(nKolom).fill(''));
+  const t3=Array(nKolom).fill(''); t3[0]=kepsek; t3[nKolKelas-3]=wakasek; addRow(t3);
+  const t4=Array(nKolom).fill(''); t4[0]='NIP. '+nipK; t4[nKolKelas-3]='NIP. '+nipW; addRow(t4);
+
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!merges']=merges;
+  ws['!cols']=[
+    {wch:9},{wch:6},{wch:13},
+    ...kolomKelas.map(k=>k?{wch:7}:{wch:1}),
+    {wch:6},{wch:4},{wch:36},{wch:5}
+  ];
+  ws['!pageSetup']={paperSize:37,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0};
+  ws['!margins']={left:0.4,right:0.4,top:0.6,bottom:0.6,header:0.2,footer:0.2};
+  XLSX.utils.book_append_sheet(wb,ws,'JADWAL');
+  XLSX.writeFile(wb,'Jadwal_Matriks_'+ns.replace(/\s+/g,'_')+'.xlsx');
+  toast('Excel Matriks didownload!');
+}
+
+
+// ─── DOWNLOAD LIST (Google Sheet format) ──────────
+function downloadList(){
+  if(!jadwalHasil)return;
+  const wb=XLSX.utils.book_new();
+  const ns=document.getElementById('nama-sekolah').value;
+
+  // Sheet JADWAL
+  const rows=[['Hari','Jam Mulai','Jam Selesai','Kelas','Nama Guru','Inisial','Kode Tampil','Mata Pelajaran','Aktif']];
+  HARI.forEach(hari=>{
+    hitungJamPerHari(hari).forEach(s=>{
+      cfg.kelas.forEach(kelas=>{
+        const isi=jadwalHasil[hari][s.jp]?.[kelas];
+        if(isi)rows.push([hari,s.mulai,s.selesai,kelas,isi.guru,isi.inisial,isi.kode,isi.mapel,'YA']);
+      });
+    });
+  });
+  const ws1=XLSX.utils.aoa_to_sheet(rows);
+  ws1['!cols']=[{wch:10},{wch:10},{wch:10},{wch:9},{wch:26},{wch:9},{wch:10},{wch:22},{wch:7}];
+  XLSX.utils.book_append_sheet(wb,ws1,'JADWAL');
+
+  // Sheet REKAP_GURU
+  const rRows=[['Guru','Inisial','Mapel','Kode','JP/Minggu','Hari Piket','Rincian per Kelas']];
+  const guruJP={};
+  HARI.forEach(h=>Object.values(jadwalHasil[h]||{}).forEach(kList=>Object.entries(kList||{}).forEach(([kelas,isi])=>{
+    if(!isi)return;
+    const key=isi.inisial+'|'+isi.mapel;
+    if(!guruJP[key])guruJP[key]={guru:isi.guru,inisial:isi.inisial,mapel:isi.mapel,kode:isi.kode,total:0,rincian:{}};
+    guruJP[key].total++;guruJP[key].rincian[kelas]=(guruJP[key].rincian[kelas]||0)+1;
+  })));
+  // Tambah info piket dari dataAlokasi
+  const piketMap={};
+  dataAlokasi.forEach(a=>{if(a.hariPiket)piketMap[a.inisial]=a.hariPiket;});
+  Object.values(guruJP).sort((a,b)=>a.inisial.localeCompare(b.inisial)).forEach(g=>{
+    rRows.push([g.guru,g.inisial,g.mapel,g.kode,g.total,piketMap[g.inisial]||'',Object.entries(g.rincian).map(([k,v])=>k+':'+v+'JP').join(', ')]);
+  });
+  const ws2=XLSX.utils.aoa_to_sheet(rRows);
+  ws2['!cols']=[{wch:26},{wch:9},{wch:22},{wch:8},{wch:10},{wch:10},{wch:55}];
+  XLSX.utils.book_append_sheet(wb,ws2,'REKAP_GURU');
+
+  // Sheet WALI_KELAS
+  const waliRows=[['Kelas','Wali Kelas'],...cfg.kelas.map(k=>[k,dataWali[k]||''])];
+  const ws3=XLSX.utils.aoa_to_sheet(waliRows);
+  ws3['!cols']=[{wch:10},{wch:32}];
+  XLSX.utils.book_append_sheet(wb,ws3,'WALI_KELAS');
+
+  XLSX.writeFile(wb,'Jadwal_List_'+ns.replace(/\s+/g,'_')+'.xlsx');
+  toast('Excel List didownload!');
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+renderKelasPreview();
+renderIstirahatTbl();
+renderMasukTbl();
+</script>
+</body>
+</html>
